@@ -1,5 +1,6 @@
 """LA BOUCHE DU GEANT : --scene s01..s15, temps du film en secondes (cales sur voix/temps.json)."""
 import os, sys, math, random
+import bpy
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mathutils import Vector
 from base import *
@@ -125,6 +126,7 @@ def s01(d):
     C = moteur.Camera([(0.0, (7.5, -17, 19), (-0.4, 18, 19.2), 26, -3), (1.9, (4.4, -6, 21.5), (0, 16, 21.6), 30, -1),
                        (3.7, (2.6, 0.2, 21.8), (0, 15, 21.0), 34, 0), (4.6, (2.0, -5.5, 12.0), (0.2, 13, 15.0), 26, 0),
                        (5.5, (0.9, -8.6, 2.9), (0.3, 8, 7.8), 23, 0), (6.75, (0.75, -7.7, 2.25), (0.2, 8, 8.6), 23, 0)], 0.01)
+    C.o.data.clip_start = 0.9  # ne pas filmer l'interieur d'une ampoule
     suivre(g, gens, N, [x[0] for x in off])
 
     def anim(t):
@@ -708,6 +710,10 @@ def s15(d):
     F = place.feux([(-9, 30, 33, 0.9, "#ffcf6a"), (9, 34, 36, 1.6, "#ff8a9a"), (-2, 38, 41, 2.3, "#8ad0ff"), (12, 30, 28, 2.8, "#b8f08a")])
     C = moteur.Camera([(0, (1.6, -1.5, 18.6), (0, 14, 20.6), 34, 0), (1.2, (1.4, -2.6, 18.0), (0, 12, 18.6), 29, 0), (3.1, (1.5, -9.0, 2.7), (0, 3, 4.2), 25, 0), (3.8, (1.3, -8.4, 2.4), (0, 2.6, 4.0), 26, 0)], 0.008)
     suivre(g, G.main_objs(m), H, L, v, gens, N, [f[0] for f in F])
+    bpy.context.view_layer.update()
+    LU = [(o, o.data.energy, o.matrix_world.translation.copy()) for o in bpy.data.objects if o.type == "LIGHT" and o.data.type != "SUN"]
+    for o, _, _ in LU:
+        moteur.valeur(o.data, "energy")
 
     def anim(t):
         place.tomber(N, t); souffle_geant(g, t); place.eclater(F, t)
@@ -724,6 +730,8 @@ def s15(d):
         G.plier(m, -0.04)
         bpy.context.view_layer.update()
         p = m["R"].matrix_world @ Vector((0, -0.66, 1.75))
+        for o, e, c in LU:  # la main ne doit pas etre brulee par une lampe qu'elle frole
+            o.data.energy = e * max(0.02, min(1.0, ((c - p).length / 9.0) ** 2))
         for j, dx, a, ph in ((H, -0.42, rad(10), 0), (L, 0.42, rad(-10), 2)):
             poser(j, p + Vector((dx, 0, 0)), a)
         A.pose(H, t, 0, 0, g=(0.3, 0.05, 0.4), d=(0.35, 0.3, 0.1)); A.pose(L, t, 0, 2, g=(0.35, 0.3, 0.1), d=(0.3, 0.05, 0.4))
@@ -763,7 +771,8 @@ def s16(d):
     H, L = lui((0.55, -4.0, 0), rad(-6)), lina((1.35, -3.95, 0), rad(-14))
     N = place.neige_qui_tombe(2800)
     F = place.feux([(-10, 32, 34, 0.5, "#ffcf6a"), (10, 36, 38, 1.1, "#ff8a9a"), (-3, 40, 44, 1.7, "#8ad0ff"), (13, 32, 27, 2.2, "#b8f08a"), (-13, 34, 26, 2.7, "#ffb0e0")])
-    C = moteur.Camera([(0, (0.3, -9.4, 1.5), (0.1, -3.6, 1.4), 31, 0), (1.0, (0.5, -10.2, 1.9), (0.1, -2.6, 2.3), 28, 0), (2.9, (2.6, -20, 12.0), (0, 12, 12.6), 26, 0), (4.1, (3.0, -22, 13.4), (0, 13, 13.0), 26, 0)], 0.008)
+    C = moteur.Camera([(0, (0.3, -9.4, 1.5), (0.1, -3.6, 1.4), 31, 0), (1.0, (0.5, -10.2, 1.9), (0.1, -2.6, 2.3), 28, 0), (2.9, (2.6, -20, 12.0), (0.2, 12, 7.5), 26, 0), (4.1, (3.0, -22, 13.4), (0.2, 13, 8.5), 26, 0)], 0.008)
+    C.o.data.clip_start = 1.0
     suivre(g, gens, X, chn, tc, q, H, L, N, [f[0] for f in F])
 
     def anim(t):

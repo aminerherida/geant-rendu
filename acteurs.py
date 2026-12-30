@@ -48,7 +48,7 @@ def _cheveux(style, v):
             return -0.07 if f > 0.72 else 0.36
         if style == "courts":
             return -0.1 if f > 0.6 else 0.05 if c > 0.6 else 0.22
-        return -0.07 if f > 0.62 else 0.1 if f > -0.2 else 0.28   # meches
+        return -0.07 if f > 0.62 else 0.05 if f > -0.2 else 0.1   # meches
     for couche, (n, rel) in enumerate(((30, 0.0), (26, 0.05), (20, 0.1))):
         for k in range(n):
             a = (k + couche * 0.5 + g.uniform(-0.25, 0.25)) / n * math.tau
@@ -296,15 +296,15 @@ def perso(nom="p", peau="#f3c6a3", cheveux="#3a2418", haut="#2f6f73", bas="#3b3f
 
 # paupiere 0 ouverte..1 fermee, inclinaison sourcil (+ = triste), hauteur, trait, ouverture (l, h)
 EXPR = {
-    "neutre": (0.33, 0.0, 0.0, "droit", (0.9, 0.35)),
-    "sourire": (0.34, 0.06, 0.012, "sourire", (1.3, 0.55)),
-    "joie": (0.30, 0.1, 0.03, None, (1.55, 0.85)),
-    "triste": (0.35, 0.42, 0.012, "triste", (0.8, 0.45)),
-    "pleure": (0.42, 0.5, 0.018, "triste", (0.9, 0.5)),
+    "neutre": (0.24, 0.0, 0.0, "droit", (0.9, 0.35)),
+    "sourire": (0.27, 0.06, 0.012, "sourire", (1.3, 0.55)),
+    "joie": (0.24, 0.1, 0.03, None, (1.55, 0.85)),
+    "triste": (0.27, 0.42, 0.012, "triste", (0.8, 0.45)),
+    "pleure": (0.35, 0.5, 0.018, "triste", (0.9, 0.5)),
     "peur": (0.12, 0.34, 0.035, None, (0.95, 1.05)),
     "surpris": (0.10, 0.08, 0.045, None, (0.7, 0.95)),
     "colere": (0.36, -0.42, -0.018, "triste", (1.0, 0.55)),
-    "serein": (0.40, 0.14, 0.006, "sourire", (1.1, 0.4)),
+    "serein": (0.33, 0.14, 0.006, "sourire", (1.1, 0.4)),
     "dort": (1.0, 0.1, 0.0, "droit", (0.6, 0.3)),
 }
 
@@ -319,8 +319,8 @@ def visage(j, nom="neutre", cligne=0.0, regard=(0.0, 0.0), parle=0.0, vers=None,
     pa, inc, haut = (melange(e[i], e2[i], k) for i in range(3))
     trait, (bl, bh) = (e2 if k > 0.5 else e)[3:5]
     fe = max(pa, cligne)
-    for p in j["paup"]:
-        p.rotation_euler.x = math.radians(-60 + 100 * fe)
+    for p, s in zip(j["paup"], (-1, 1)):      # inc > 0 : coin externe qui tombe (triste)
+        p.rotation_euler = (math.radians(-60 + 100 * fe), s * inc * 0.75 * (1 - cligne), 0)
     for so, s in j["sourcils"]:
         so.location.z = 0.365 + haut - 0.02 * fe
         so.rotation_euler.y = s * inc

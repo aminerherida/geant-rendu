@@ -1,0 +1,31 @@
+name: rendu
+on:
+  workflow_dispatch:
+    inputs:
+      travaux: {description: "JSON [{scene, args}]", required: true}
+      largeur: {default: "720"}
+      samples: {default: "40"}
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      max-parallel: 19
+      matrix:
+        t: ${{ fromJSON(inputs.travaux) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        id: b
+        with: {path: ~/blender, key: blender-4.5.10}
+      - if: steps.b.outputs.cache-hit != 'true'
+        run: mkdir -p ~/blender && curl -fsSL https://download.blender.org/release/Blender4.5/blender-4.5.10-linux-x64.tar.xz | tar xJ -C ~/blender --strip-components=1
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libsm6 libxkbcommon0 > /dev/null
+      - run: |
+          ~/blender/blender -b -P film.py -- --scene ${{ matrix.t.scene }} ${{ matrix.t.args }} --largeur ${{ inputs.largeur }} --samples ${{ inputs.samples }} --sortie sortie > journal.txt 2>&1 || true
+          grep -E "PRET|IMAGE|Error|Traceback|line [0-9]+, in" journal.txt | tail -60
+          ls sortie/*.png
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: "${{ matrix.t.scene }}-${{ strategy.job-index }}", path: sortie/, retention-days: 5}

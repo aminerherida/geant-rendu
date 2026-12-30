@@ -143,7 +143,7 @@ def s02(d):
     """Cave : un homme cache son chien ; le plafond s'arrache, la main descend et le prend."""
     pl = G.cave()
     H = A.perso("cache", peau="#efbd97", cheveux="#8a5426", haut="#5a7a9a", bas="#4a3e48", yeux="#4a9a6a", coiffe="courts", barbe="#8a5426", tenue="veste", graine=5)
-    poser(H, (0.35, 0.75, 0), 0.0)
+    poser(H, (0.62, 0.75, 0), rad(-8))
     ch, tc, q = G.chien((0, 0, 0), 0, "#d29a5c", dort=False)
     m = G.main_geante(40)
     N = place.neige_qui_tombe(900)
@@ -152,7 +152,7 @@ def s02(d):
     C = moteur.Camera([(0, (-1.0, -3.3, 1.35), (0.3, 0.8, 0.72), 34, 0), (2.4, (-0.75, -2.9, 1.15), (0.3, 0.8, 0.85), 33, 0),
                        (3.8, (-0.7, -3.2, 0.75), (0.25, 0.9, 1.75), 24, 0), (5.4, (-0.6, -3.1, 0.75), (0.25, 0.9, 1.55), 24, 0), (6.6, (-0.55, -2.9, 0.85), (0.3, 0.9, 1.75), 25, 0)], 0.012)
     suivre(H, ch, tc, q, G.main_objs(m), pl, N)
-    m["R"].scale = (0.42,) * 3
+    m["R"].scale = (0.36,) * 3
 
     def anim(t):
         place.tomber(N, t)
@@ -165,17 +165,17 @@ def s02(d):
         jour.data.energy = 900 * arr
         prend, leve = lisse(4.75, 5.3, t), lisse(5.4, 6.6, t)
         z = 5.6 - 4.75 * lisse(3.0, 4.85, t) + leve * 4.5
-        m["R"].location = (0.1 + 0.12 * math.sin(t * 2) * (1 - prend), 0.72, z + 0.62)
+        m["R"].location = (0.12 + 0.12 * math.sin(t * 2) * (1 - prend), 0.52, z + 0.38)
         m["R"].rotation_euler = (0, 0.12 * math.sin(t * 1.5) * (1 - prend), 0)
         G.plier(m, 0.1 + 0.62 * prend + 0.08 * math.sin(t * 6) * (1 - prend))
         peur = lisse(1.5, 2.2, t)
         # chien : dans les bras puis emporte
-        bras = Vector((0.12, 0.22, 0.78)) if False else Vector((0.12, 0.36, 0.62))
+        bras = Vector((0.4, 0.42, 0.64))
         ch.location = bras + Vector((0, 0, 0.012 * math.sin(t * 7))) + Vector((0, 0.1 * prend, leve * 4.5 + 0.12 * prend))
-        ch.rotation_euler = (0, 0.12 * prend, 0.35)
+        ch.rotation_euler = (0, 0.12 * prend, 0.12)
         tc.rotation_euler = (0.25 * math.sin(t * 2.2), -0.3 * peur, 0.3 * math.sin(t * 1.4))
         q.rotation_euler.z = 0.6 * math.sin(t * 12)
-        A.pose(H, t, 0, 0, g=(1.15 + 1.2 * leve, -0.05, 0.75 * (1 - leve)), d=(1.15 + 1.4 * leve, -0.05, 0.75 * (1 - leve)))
+        A.pose(H, t, 0, 0, g=(0.38 + 2.0 * leve, -0.05, 1.2 * (1 - leve)), d=(0.38 + 2.2 * leve, -0.05, 1.2 * (1 - leve)))
         H["corps"].location.z -= 0.05 * peur * (1 - leve)
         A.visage(H, "triste", cl(t), regard=(0.4 * math.sin(t * 2.1) * (1 - peur), 0.7 * peur - 0.3 * (1 - peur)), vers="peur", k=peur)
         H["tete"].rotation_euler.x = 0.12 - 0.55 * peur
@@ -203,7 +203,7 @@ def s03(d):
     gens = foule(24, 9, lambda x, y: abs(x) > 3.0 and y < 7 or y > 1.5, porte=0.5)
     V = [(G.lingot(None, (0, 0, -9), 1.5), r.uniform(-3.2, 3.2), r.uniform(-4.4, 2.0), r.uniform(0, 1.1), r.uniform(1, 9)) for _ in range(26)]
     N = place.neige_qui_tombe(1800)
-    C = moteur.Camera([(0, (-0.5, -8.6, 1.5), (0.0, 6, 8.2), 23, 0), (1.5, (-0.3, -7.9, 1.35), (0, 7, 9.2), 23, 0), (3.6, (0.15, -7.5, 1.25), (0, 5, 6.6), 23, 0)], 0.008)
+    C = moteur.Camera([(0, (-0.5, -8.6, 1.5), (0.0, 6, 8.2), 23, 0), (1.7, (-0.3, -8.0, 1.4), (0, 7, 9.2), 23, 0), (2.5, (0.0, -8.4, 1.9), (0, 4, 5.4), 23, 0), (3.6, (0.15, -8.9, 2.5), (0, 1, 2.6), 24, 0)], 0.008)
     suivre(g, gens, R, N, [x["or"] for x in R], [v[0] for v in V])
 
     def anim(t):
@@ -286,7 +286,7 @@ def s05(d):
     """Lui, tranquille au milieu des gens qui tremblent."""
     place.decorer((-13, -5, 3, 7))
     H = lui((0.0, 0, 0), 0.0)
-    gens = foule(34, 21, lambda x, y: abs(x) > 1.0 and y > -6, but=(0, -40), bornes=(-6.5, 6.5, -5.5, 9), porte=0.55)
+    gens = foule(34, 21, lambda x, y: abs(x) > (1.0 if y > 1.2 else 1.35 + 0.28 * (1.2 - y) if y > -1.8 else 2.6), but=(0, -40), bornes=(-6.5, 6.5, -5.5, 9), porte=0.55)
     N = place.neige_qui_tombe(2200)
     C = moteur.Camera([(0, (0.55, -6.6, 1.35), (0, 0.4, 1.2), 34, 0), (4.1, (0.25, -5.2, 1.3), (0, -1.2, 1.22), 40, 0)], 0.007)
     suivre(H, gens, N)
@@ -321,8 +321,8 @@ def s06(d):
         boule(0.045, mat(("#ff8aa8", "#ffd65a", "#fff4f0")[k % 3], 0.6), (math.cos(a) * r, -0.02, -0.22), fl, sub=2)
     gens = foule(12, 31, lambda x, y: y > 3 or abs(x) > 3.2, but=(0, -10), porte=0)
     P = place.petales()
-    lumiere("AREA", (-2.5, -5, 3.5), "#fff0dc", 220, rot=(rad(58), 0, rad(-26)), taille=3)
-    C = moteur.Camera([(0, (0.9, -5.6, 1.3), (0.1, 0, 1.2), 33, 0), (3.5, (-0.35, -4.4, 1.3), (0.05, 0, 1.22), 37, 0)], 0.006)
+    lumiere("AREA", (-2.5, -5, 3.5), "#fff0dc", 420, rot=(rad(58), 0, rad(-26)), taille=3)
+    C = moteur.Camera([(0, (0.9, -5.6, 1.3), (0.1, 0, 1.2), 33, 0), (3.5, (-0.25, -4.3, 1.3), (0.05, 0, 1.18), 41, 0)], 0.006)
     suivre(H, L, gens, P)
 
     def anim(t):
@@ -333,14 +333,14 @@ def s06(d):
         off = lisse(1.5, 2.1, t)
         A.pose(L, t, 0.7 * (1 - lisse(1.1, 1.4, t)), 0, g=(1.35 * off + 0.5, 0.0, 0.5), d=(0.3, 0.05, 0.4))
         fl.rotation_euler.x = 1.6
-        A.visage(L, "joie", cl(t, 0.7), regard=(0.15, 0.1), parle=A.bouge_levres(t) * (t < 2.4))
+        A.visage(L, "joie" if t < 1.5 else "sourire", cl(t, 0.7), regard=(-0.1, 0.1))
         L["tete"].rotation_euler = (0, 0.1 * math.sin(t * 2.2), 0)
         A.pose(H, t, 0, 1, g=(0.3, 0.05, 0.4), d=(0.3 + 1.0 * lisse(2.2, 2.8, t), 0, 0.5))
         A.visage(H, "neutre", cl(t, 2.0), regard=(-0.1, 0.0), vers="sourire", k=lisse(1.5, 1.9, t))
         H["tete"].rotation_euler = (0, -0.07 * lisse(1.5, 2, t), 0)
         vivre(gens, t, ("sourire", "joie", "neutre"), haut=0.0, jette=0)
         C.placer(t)
-    return anim, 0.0
+    return anim, 0.35
 
 
 def s07(d):
@@ -352,8 +352,8 @@ def s07(d):
     N = place.neige_qui_tombe(1500)
     for n in N:
         n.location.y = 0
-    C = moteur.Camera([(0, (0.35, -4.9, 1.45), (0, 0, 1.2), 34, 0), (2.7, (0.1, -4.4, 1.4), (0, 0, 1.2), 36, 0), (4.4, (-0.3, -4.4, 1.35), (0.05, 0, 1.25), 34, 0),
-                       (5.6, (-0.15, -4.5, 1.3), (-0.05, 1.2, 1.4), 30, 0), (7.65, (-0.1, -3.7, 1.35), (-0.05, 1.5, 1.45), 32, 0)], 0.005)
+    C = moteur.Camera([(0, (0.35, -5.1, 1.75), (0, 0, 1.22), 39, 0), (2.7, (0.1, -4.6, 1.7), (0, 0, 1.2), 41, 0), (4.4, (-0.1, -4.6, 1.65), (0.05, 0, 1.22), 39, 0),
+                       (5.6, (0.25, -4.6, 1.6), (0.1, 1.2, 1.42), 36, 0), (7.65, (0.62, -4.0, 1.55), (0.22, 1.5, 1.45), 37, 0)], 0.005)
     suivre(H, L, lar, o, pu, pa)
     for n in N:       # dehors seulement
         for c in list(n.children):
@@ -391,11 +391,11 @@ def s08(d):
     g = G.geant()
     H = lui((0, -1.0, 0), math.pi)
     b = G.bague(None, 0.065)
-    ec = lumiere("POINT", (0, 0, 0), "#ffe0a0", 6, taille=0.05)
+    ec = lumiere("POINT", (0, 0, 0), "#ffe0a0", 9, taille=0.05)
     gens = foule(30, 41, lambda x, y: abs(x) > 1.9 or y > 3.5, porte=0.3)
     N = place.neige_qui_tombe(2400)
     # pave nu devant lui pour que la bague se voie
-    C = moteur.Camera([(0, (1.25, -4.6, 1.15), (0.1, 6, 7.6), 23, 0), (2.3, (1.15, -4.2, 1.0), (0, 8, 10.2), 23, 0), (3.0, (1.0, -3.6, 1.0), (0, 5, 6.5), 25, 0),
+    C = moteur.Camera([(0, (0.95, -4.6, 1.75), (-0.1, 2.0, 2.9), 27, 0), (1.0, (0.95, -5.2, 1.6), (0, 6, 7.0), 24, 0), (2.4, (1.05, -5.0, 1.3), (0, 8, 9.4), 23, 0), (3.0, (1.0, -4.0, 1.1), (0, 5, 6.2), 25, 0),
                        (3.75, (1.15, -2.6, 0.62), (0.2, 0.0, 0.25), 32, 0, 2.6), (4.9, (0.95, -1.75, 0.42), (0.26, -0.28, 0.2), 38, 0, 1.6)], 0.006)
     suivre(g, H, b, ec, gens, N)
 
@@ -416,12 +416,12 @@ def s08(d):
             p = main + Vector((0, 0, 0.35 * jet)); k = 1.0
         elif t < 2.1:
             u = (t - 0.98) / 1.12
-            p = main.lerp(gu, u); p.z += math.sin(u * math.pi) * 3.5; k = 1 + 3.2 * math.sin(u * math.pi / 2)
+            p = main.lerp(gu, u); p.z += math.sin(u * math.pi) * 3.5; k = 1.6 + 7 * math.sin(u * math.pi / 2)
         elif t < 2.65:
             p = gu; k = 0.0
         else:
             u = min(1, (t - 2.65) / 0.95)
-            p = gu.lerp(sol_, u); p.z += math.sin(u * math.pi) * 2.0; k = 1 + 3.2 * (1 - u)
+            p = gu.lerp(sol_, u); p.z += math.sin(u * math.pi) * 2.0; k = 1 + 7 * (1 - u)
             v = t - 3.6
             if v > 0:
                 p.z += 0.28 * abs(math.sin(v * 8)) * math.exp(-v * 4.5); p.x -= 0.0
@@ -455,7 +455,7 @@ def s09(d):
     bl = mat("#f4f8ff", 0.5, emis=1.0)
     for i in range(3200):
         boule(r.uniform(0.015, 0.045), bl, (r.uniform(-12, 12), r.uniform(-60, 45), r.uniform(8, 26)), N[i % 3], sub=1)
-    C = moteur.Camera([(0, (3.6, -4, 16.5), (0.4, 20, 16.0), 24, -4), (1.2, (1.4, -22, 15.2), (0, 0, 14.2), 25, 2), (2.3, (-3.2, -41, 13.6), (0, -14, 12.6), 26, 5)], 0.03)
+    C = moteur.Camera([(0, (3.0, -2.5, 16.2), (0.2, 16, 15.0), 25, -4), (1.2, (1.6, -22.0, 15.4), (0, -4, 13.8), 26, 2), (2.3, (-2.6, -41.5, 14.4), (0, -22, 12.9), 27, 5)], 0.03)
     suivre(m and G.main_objs(m), g, N)
 
     def anim(t):
@@ -488,15 +488,15 @@ def s10(d):
     C = moteur.Camera([(0, (-1.5, -6.6, 1.25), (0.35, 0, 1.7), 29, 0), (1.0, (-1.2, -5.8, 1.0), (0.4, 0, 1.75), 29, 0), (2.4, (-1.0, -5.0, 1.15), (0.4, 0, 1.55), 33, 0), (3.6, (-0.8, -4.7, 1.3), (0.4, 0.1, 2.2), 32, 0),
                        (4.7, (-0.5, -3.6, 1.1), (0.35, -0.3, 1.1), 30, 0), (5.6, (0.28, -1.75, 0.85), (0.3, -0.55, 0.0), 38, 0, 1.45), (6.65, (0.3, -1.35, 0.78), (0.3, -0.62, 0.0), 40, 0, 1.05)], 0.006)
     suivre(L, lar, v, G.main_objs(m), N, bi, gens)
-    m["R"].scale = (0.62,) * 3
+    m["R"].scale = (0.55,) * 3
 
     def anim(t):
         place.tomber(N, t)
         prend, leve = lisse(0.95, 1.3, t), lisse(3.0, 4.6, t) * 7 + 0.35 * lisse(1.3, 2.1, t) + 0.05 * math.sin(t * 2.4) * lisse(1.5, 2, t)
         z = 9 - 7.75 * lisse(-0.1, 1.05, t)
-        m["R"].location = (0.35, 0.62, z + leve - 0.02)
+        m["R"].location = (0.42, 1.0, z + leve + 1.12)
         m["R"].rotation_euler = (0, 0.04 * math.sin(t * 2), 0)
-        G.plier(m, 0.1 + 0.5 * prend)
+        G.plier(m, 0.04 + 0.2 * prend)
         peur = lisse(0.2, 0.6, t)
         poser(L, (0.35, 0.0, leve), rad(-10))
         tri = lisse(1.9, 2.6, t)
@@ -582,11 +582,11 @@ def s12a(d):
 def s12b(d):
     """La ceinture."""
     g, H, gens, N = base_grimpe(30)
-    C = moteur.Camera([(0, (-3.6, 10.2, 12.4), (0.9, 16.0, 11.6), 29, 0), (1.05, (-3.1, 10.0, 13.0), (0.6, 16.0, 12.3), 29, 0)], 0.012)
+    C = moteur.Camera([(0, (6.2, 10.0, 10.6), (2.0, 16.0, 11.8), 27, 0), (1.05, (5.6, 9.8, 11.4), (2.0, 16.0, 12.6), 27, 0)], 0.012)
 
     def anim(t):
         place.tomber(N, t); souffle_geant(g, t); A.visage(g, "neutre", 0, regard=(0, -0.9)); G.bouche(g, 0.6)
-        grimpe(H, t, (0.15, 15.58, 10.6 + 1.0 * t), vit=11)
+        grimpe(H, t, (2.75, 15.88, 10.3 + 1.1 * t), vit=11)
         vivre(gens, t, ("surpris",), jette=0); C.placer(t)
     return anim, 0.35
 
@@ -594,7 +594,7 @@ def s12b(d):
 def s12c(d):
     """La barbe, puis la bouche ouverte au-dessus."""
     g, H, gens, N = base_grimpe(40)
-    C = moteur.Camera([(0, (3.0, 7.2, 19.2), (0.2, 15.0, 18.4), 27, 0), (1.5, (1.9, 7.6, 20.6), (0, 15.0, 20.4), 27, 0)], 0.012)
+    C = moteur.Camera([(0, (3.4, 6.4, 16.2), (0.1, 14.5, 18.6), 25, 0), (1.5, (2.2, 6.8, 18.2), (0, 14.8, 20.4), 26, 0)], 0.012)
 
     def anim(t):
         place.tomber(N, t); souffle_geant(g, t); A.visage(g, "surpris", 0, regard=(0, -1.0)); G.bouche(g, 0.95); tete_basse(g, 0.02)
@@ -609,25 +609,27 @@ def s13(d):
     H = lui((0, -1, 0), math.pi)
     C = moteur.Camera([(0, (0.9, -4.6, 1.75), (0, 4, 1.5), 22, 0), (2.4, (0.6, -2.6, 1.6), (0.1, 5, 1.45), 23, 0),
                        (3.4, (0.35, -0.6, 1.45), (-2.6, 2.4, 1.45), 26, 0), (4.3, (0.1, 0.3, 1.45), (2.7, 3.0, 1.35), 28, 0), (5.3, (0.3, 1.6, 1.05), (-1.7, 3.1, 0.35), 34, 0),
-                       (6.6, (0.35, 2.3, 1.2), (-1.5, 5.6, 0.75), 28, 0), (9.2, (0.5, 3.6, 1.5), (0.0, 9.0, 1.35), 25, 0), (12.0, (0.75, 4.6, 1.55), (0.0, 10.0, 1.3), 27, 0), (14.65, (0.55, 5.9, 1.5), (0.0, 11.0, 1.2), 30, 0)], 0.006)
+                       (6.6, (0.35, 2.3, 1.2), (-1.5, 5.6, 0.75), 28, 0), (8.4, (0.75, 3.9, 1.5), (-0.6, 8.2, 1.25), 26, 0), (10.2, (1.65, 6.3, 1.5), (-0.5, 7.6, 1.25), 27, 0), (12.2, (0.95, 9.7, 1.45), (0.0, 7.0, 1.28), 30, 0), (14.65, (0.4, 9.6, 1.4), (0.0, 7.0, 1.36), 37, 0)], 0.006)
     suivre(H, po, [c[1] for c in chiens], [c[2] for c in chiens], [c[0] for c in chiens])
 
     def anim(t):
         po.location = (math.sin(t * 0.3) * 0.15, 0, t * 0.03)
-        y = moteur.hermite([(0, (-1.2, 0, 0)), (2.4, (1.4, 0, 0)), (4.3, (3.6, 0, 0)), (7.2, (5.4, 0, 0)), (8.6, (6.4, 0, 0)), (10.5, (7.4, 0, 0)), (14.65, (9.2, 0, 0))], t).x
-        y2 = moteur.hermite([(0, (-1.2, 0, 0)), (2.4, (1.4, 0, 0)), (4.3, (3.6, 0, 0)), (7.2, (5.4, 0, 0)), (8.6, (6.4, 0, 0)), (10.5, (7.4, 0, 0)), (14.65, (9.2, 0, 0))], t + 0.05).x
+        y = moteur.hermite([(0, (-1.2, 0, 0)), (2.4, (1.4, 0, 0)), (4.3, (3.6, 0, 0)), (7.2, (5.4, 0, 0)), (8.6, (6.5, 0, 0)), (10.5, (7.0, 0, 0)), (14.65, (7.02, 0, 0))], t).x
+        y2 = moteur.hermite([(0, (-1.2, 0, 0)), (2.4, (1.4, 0, 0)), (4.3, (3.6, 0, 0)), (7.2, (5.4, 0, 0)), (8.6, (6.5, 0, 0)), (10.5, (7.0, 0, 0)), (14.65, (7.02, 0, 0))], t + 0.05).x
         ma = min(0.75, (y2 - y) / 0.05 * 0.7)
         poser(H, (0.1 * math.sin(t * 0.5), y, 0.08), math.pi)
         A.pose(H, t, ma, 0, g=(0.25, 0.06, 0.35), d=(0.25, 0.06, 0.35), cadence=6.5)
         regard = 0.7 * math.sin(t * 0.75)
-        A.visage(H, "surpris", cl(t), regard=(0.3 * math.sin(t * 1.3), 0.2))
-        H["tete"].rotation_euler = (-0.08, 0, regard)
+        fin = lisse(11.0, 12.0, t)
+        vu = lisse(13.6, 13.9, t)
+        A.visage(H, "surpris" if t < 9 else "triste", cl(t), regard=(0.3 * math.sin(t * 1.3) * (1 - vu), 0.2 + 0.1 * vu), vers="surpris", k=vu)
+        H["tete"].rotation_euler = (-0.08 - 0.1 * math.sin((t - 11) * 1.2) * fin * (1 - vu), 0, regard * (1 - vu) * (1 - 0.4 * fin))
         for k, (c, te, q) in enumerate(chiens):
             c.scale = (1, 1, 1 + 0.03 * math.sin(t * 2.2 + k))
             te.rotation_euler.x = 0.03 * math.sin(t * 2.2 + k)
             q.rotation_euler.z = 0.25 * max(0, math.sin(t * 1.3 + k * 2))
         C.placer(t)
-    return anim, 0.25
+    return anim, 0.0
 
 
 def s14(d):
@@ -644,7 +646,7 @@ def s14(d):
                        (5.3, (1.6, 11.6, 1.35), (-0.25, 9.95, 1.2), 38, 0), (6.5, (1.45, 11.75, 1.32), (-0.22, 10.0, 1.2), 42, 0), (7.7, (2.2, 9.2, 1.4), (0.0, 10.6, 1.05), 36, 0)], 0.004)
     # deux cameras : champ (0-5) et contrechamp (5-6.55), puis profil
     A1 = [(0, (1.1, 7.0, 1.4), (0.1, 11.2, 0.95), 32, 0), (2.0, (0.95, 8.1, 1.2), (0.15, 11.3, 0.95), 38, 0), (4.95, (0.8, 8.5, 1.15), (0.12, 11.2, 0.98), 41, 0)]
-    A2 = [(4.95, (0.62, 12.35, 1.42), (-0.36, 9.9, 1.2), 44, 0), (6.5, (0.52, 12.2, 1.38), (-0.36, 9.9, 1.2), 47, 0)]
+    A2 = [(4.95, (1.2, 11.75, 1.5), (-0.3, 9.9, 1.26), 41, 0), (6.5, (1.12, 11.65, 1.46), (-0.3, 9.9, 1.26), 45, 0)]
     A3 = [(6.5, (2.55, 9.3, 1.25), (-0.05, 10.7, 1.0), 34, 0), (7.7, (2.3, 9.35, 1.2), (-0.05, 10.75, 1.0), 36, 0)]
 
     def jeu(K):
@@ -677,20 +679,20 @@ def s14(d):
         for k, (c, te, q) in enumerate(chiens):
             te.rotation_euler.x = 0.03 * math.sin(t * 2.2 + k)
         C.placer(t)
-    return anim, 0.25
+    return anim, 0.0
 
 
 def s15(d):
     """Le geant sourit et les pose par terre."""
     place.decorer((-13, -9))
     g = G.geant(bras=False)
-    m = G.main_geante(26)
+    m = G.main_geante(19)
     H, L = lui(), lina()
     v = G.valise((0, 0, 0))
-    gens = foule(40, 71, lambda x, y: abs(x) > 2.9 or y > 4.6 or y < -7.0, porte=0.4)
+    gens = foule(40, 71, lambda x, y: abs(x) > 3.2 or (y > 7.0 and abs(x) > 1.2) or y < -8.2, porte=0.4)
     N = place.neige_qui_tombe(2600)
     F = place.feux([(-9, 30, 33, 0.9, "#ffcf6a"), (9, 34, 36, 1.6, "#ff8a9a"), (-2, 38, 41, 2.3, "#8ad0ff"), (12, 30, 28, 2.8, "#b8f08a")])
-    C = moteur.Camera([(0, (1.6, -1.5, 18.6), (0, 14, 20.6), 34, 0), (1.35, (1.3, -3.0, 16.4), (0, 14, 18.6), 30, 0), (3.1, (1.5, -9.8, 2.5), (0, 3, 4.6), 24, 0), (3.8, (1.4, -9.4, 2.2), (0, 3, 4.9), 24, 0)], 0.008)
+    C = moteur.Camera([(0, (1.6, -1.5, 18.6), (0, 14, 20.6), 34, 0), (1.2, (1.4, -2.6, 18.0), (0, 12, 18.6), 29, 0), (3.1, (1.5, -9.0, 2.7), (0, 3, 4.2), 25, 0), (3.8, (1.3, -8.4, 2.4), (0, 2.6, 4.0), 26, 0)], 0.008)
     suivre(g, G.main_objs(m), H, L, v, gens, N, [f[0] for f in F])
 
     def anim(t):
@@ -699,10 +701,12 @@ def s15(d):
         A.visage(g, "neutre", cl(t, 2.4), regard=(0, -0.6), vers="serein", k=s)
         tete_basse(g, 0.1 + 0.16 * lisse(1.3, 2.6, t), 0.0)
         z = 15.5 - 15.05 * lisse(0.9, 3.15, t)
-        y = 7.2 - 8.0 * lisse(0.9, 3.15, t)
+        y = 5.6 - 8.8 * lisse(0.9, 3.15, t)
         m["R"].location = (0, y + 5.0, z + 0.05)
-        m["R"].rotation_euler = (rad(-90 - 14 * (1 - lisse(1.0, 3.1, t))), 0, 0)
-        G.plier(m, 0.12 + 0.1 * (1 - lisse(2.6, 3.4, t)))
+        bas = lisse(0.9, 3.15, t)
+        m["R"].rotation_euler = (rad(-86), 0, 0)
+        m["bras"].rotation_euler = (0.1 + 0.72 * bas, 0.42 - 0.12 * bas, 0)
+        G.plier(m, -0.04)
         bpy.context.view_layer.update()
         p = m["R"].matrix_world @ Vector((0, -0.66, 1.75))
         for j, dx, a, ph in ((H, -0.42, rad(10), 0), (L, 0.42, rad(-10), 2)):

@@ -71,6 +71,10 @@ def _arc(l, creux, r):
     return [(pts, [r * 0.35, r * 0.8] + [r] * 5 + [r * 0.8, r * 0.35], 1.0)]
 
 
+def style_dos(c):
+    return c != 'chauve'
+
+
 def perso(nom="p", peau="#f3c6a3", cheveux="#3a2418", haut="#2f6f73", bas="#3b3f4a", yeux="#4f8fd0", coiffe="meches",
           echarpe=None, bonnet=None, taille=1.0, barbe=None, tenue="veste", chapeau=None, lunettes=False, neige=False, fin=True, graine=1):
     MOBILE[0] = MOBILE[0] or 1
@@ -212,7 +216,7 @@ def perso(nom="p", peau="#f3c6a3", cheveux="#3a2418", haut="#2f6f73", bas="#3b3f
         from base import _mesh, _objet
         o = _objet(_mesh((cle, 1), coque), P, (0, 0, 0), (0, 0, 0), pa)
         o.scale = (0.94, 1.0, 0.94)
-        tube([(math.cos(math.radians(a)) * 1.24, math.sin(math.radians(a)) * 1.32, -0.02) for a in range(180, 361, 15)], 0.1, cil, pa)
+        tube([(math.cos(math.radians(a)) * 1.24, math.sin(math.radians(a)) * 1.32, -0.02) for a in range(180, 361, 15)], 0.075, cil, pa)
         j["paup"].append(pa)
         so = vide("sourcil", (x, f - 0.022, 0.365), T)
         meches(("sourcil", s), [([(-0.075 * s, 0, 0.0), (-0.04 * s, -0.004, 0.012), (0.01 * s, -0.004, 0.018), (0.05 * s, 0.002, 0.01), (0.082 * s, 0.014, -0.012)],
@@ -256,6 +260,9 @@ def perso(nom="p", peau="#f3c6a3", cheveux="#3a2418", haut="#2f6f73", bas="#3b3f
     if coiffe != "chauve":
         v = graine % 5
         ch = meches(("chev", coiffe, v), _cheveux(coiffe, v), C, T)
+        if style_dos(coiffe):
+            boite((0.5, 0.14, 0.36), C, (0, 0.175, 0.26), parent=T, r=0.065, seg=5)
+            boite((0.5, 0.4, 0.12), C, (0, 0.03, 0.42), parent=T, r=0.055, seg=5)
         if bonnet or chapeau:
             ch.scale = (0.97, 0.97, 0.9)
     if bonnet:
@@ -292,12 +299,12 @@ EXPR = {
     "neutre": (0.33, 0.0, 0.0, "droit", (0.9, 0.35)),
     "sourire": (0.34, 0.06, 0.012, "sourire", (1.3, 0.55)),
     "joie": (0.30, 0.1, 0.03, None, (1.55, 0.85)),
-    "triste": (0.40, 0.42, 0.012, "triste", (0.8, 0.45)),
-    "pleure": (0.52, 0.5, 0.018, "triste", (0.9, 0.5)),
+    "triste": (0.35, 0.42, 0.012, "triste", (0.8, 0.45)),
+    "pleure": (0.42, 0.5, 0.018, "triste", (0.9, 0.5)),
     "peur": (0.12, 0.34, 0.035, None, (0.95, 1.05)),
     "surpris": (0.10, 0.08, 0.045, None, (0.7, 0.95)),
     "colere": (0.36, -0.42, -0.018, "triste", (1.0, 0.55)),
-    "serein": (0.42, 0.14, 0.006, "sourire", (1.1, 0.4)),
+    "serein": (0.40, 0.14, 0.006, "sourire", (1.1, 0.4)),
     "dort": (1.0, 0.1, 0.0, "droit", (0.6, 0.3)),
 }
 
@@ -313,7 +320,7 @@ def visage(j, nom="neutre", cligne=0.0, regard=(0.0, 0.0), parle=0.0, vers=None,
     trait, (bl, bh) = (e2 if k > 0.5 else e)[3:5]
     fe = max(pa, cligne)
     for p in j["paup"]:
-        p.rotation_euler.x = math.radians(-78 + 100 * fe)
+        p.rotation_euler.x = math.radians(-60 + 100 * fe)
     for so, s in j["sourcils"]:
         so.location.z = 0.365 + haut - 0.02 * fe
         so.rotation_euler.y = s * inc
@@ -349,7 +356,7 @@ def pose(j, t=0.0, marche=0.0, phase=0.0, g=(0.0, 0.0, 0.12), d=(0.0, 0.0, 0.12)
 def assis(j):
     j["corps"].location.z -= 0.4
     for c, s in (("g", -1), ("d", 1)):
-        j["jambe_" + c].rotation_euler = (-1.45, 0, s * 0.08)
+        j["jambe_" + c].rotation_euler = (-1.12, 0, s * 0.1)
 
 
 def os_(j):

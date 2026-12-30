@@ -297,7 +297,7 @@ def feux(centres, graine=31):
 def eclater(bouquets, t):
     for R, t0 in bouquets:
         u = t - t0
-        k = 0 if u < 0 or u > 2.2 else (1 - math.exp(-u * 3.2)) * 1.25
+        k = 0 if u < 0 or u > 2.6 else (1 - math.exp(-u * 3.2)) * 2.6
         R.scale = (k, k, k)
         if "z" not in R:
             R["z"] = R.location.z

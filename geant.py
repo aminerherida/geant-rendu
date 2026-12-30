@@ -33,7 +33,9 @@ def geant(pos=(0, 19.0, 0), bras=True):
             w = g.uniform(-0.03, 0.03)
             L.append(([(x, y + 0.03, z0), (x * 1.05, y - 0.03, z0 - l * 0.25), (x * 0.95 + w, y - 0.045, z0 - l * 0.6), (x * 0.72 - w, y - 0.03, z0 - l * 0.85), (x * 0.6 + w, y - 0.01, z0 - l)],
                       [0.02, 0.03, 0.028, 0.017, 0], 0.7))
-    meches(("barbe_geant", 1), L, C, te)
+    bn = vide("barbe", (0, 0, 0), te)
+    j["barbe"] = bn
+    meches(("barbe_geant", 1), L, C, bn)
     L = []
     for s in (-1, 1):           # moustache
         for q in range(4):
@@ -47,7 +49,9 @@ def geant(pos=(0, 19.0, 0), bras=True):
     for o in list(b.children):
         bpy.data.objects.remove(o)
     boule(0.05, mat("#6a1c1c", 0.5, emis=0.35), (0, 0.004, 0), b, (1.1, 0.16, 1))
-    boule(0.034, mat("#d8542e", 0.5, emis=0.9), (0, -0.0005, 0.006), b, (1.15, 0.17, 0.8))
+    boule(0.036, mat("#3a0c10", 0.6), (0, -0.0008, 0.005), b, (1.15, 0.17, 0.85))
+    for x, z in ((-0.022, 0.012), (-0.009, 0.02), (0.006, 0.013), (0.02, 0.018), (0.0, 0.002), (-0.016, -0.002), (0.017, 0.003)):
+        boule(0.0021, mat("#ffc070", 0.4, emis=14), (x, -0.0068, z), b, (1, 0.5, 0.8), sub=2)
     boule(0.03, mat("#d8686a", 0.4, coat=0.4), (0, -0.004, -0.028), b, (1.25, 0.3, 0.6))
     em = mat("#fbf3e2", 0.25, coat=0.5)
     for k in range(6):
@@ -85,6 +89,7 @@ def bouche(j, k):
         if k > 0.03:
             o.scale = (0, 0, 0)
     j["bouche"].location.z = 0.075 - k * 0.022
+    j["barbe"].location.z = 0.062 * (1 - k)
 
 
 def point_bouche(j):
@@ -102,10 +107,12 @@ def main_geante(longueur=34):
     boule(0.62, P, (-1.05, -0.42, 2.75), R, (1, 0.7, 1.5))
     for a_, b_ in (((-1.0, -0.66, 3.1), (0.9, -0.66, 2.6)), ((-1.1, -0.66, 2.5), (1.1, -0.66, 2.15))):
         tube([a_, ((a_[0] + b_[0]) / 2, -0.655, (a_[2] + b_[2]) / 2 - 0.12), b_], 0.028, PL, R)
-    boite((3.3, 2.3, 0.9), mat("#efe6d6", 0.95, grain=0.9, echelle=10), (0, 0, 4.15), parent=R, r=0.32, seg=5)
-    boite((3.05, 2.1, longueur), H, (0, 0, 4.5 + longueur / 2), parent=R, r=0.8, seg=5, haut=1.25)
+    av = vide("avant_bras", (0, 0, 3.9), R)
+    boule(1.0, P, (0, 0, 3.8), R, (1.35, 0.75, 0.8))
+    boite((3.3, 2.3, 0.9), mat("#efe6d6", 0.95, grain=0.9, echelle=10), (0, 0, 0.25), parent=av, r=0.32, seg=5)
+    boite((3.05, 2.1, longueur), H, (0, 0, 0.6 + longueur / 2), parent=av, r=0.8, seg=5, haut=1.25)
     for z in (5.4, 6.4):
-        boule(0.26, mat("#e0ad50", 0.25, 1.0), (1.0, 1.05, z), R, (1, 0.45, 1))
+        boule(0.26, mat("#e0ad50", 0.25, 1.0), (1.0, 1.05, z - 3.9), av, (1, 0.45, 1))
     doigts = []
     for k in range(4):
         l = (0.9, 1.0, 0.97, 0.82)[k]
@@ -126,11 +133,11 @@ def main_geante(longueur=34):
     boite((0.76, 0.82, 1.25), P, (0, 0, -0.42), parent=p2, r=0.36, seg=6)
     boite((0.48, 0.08, 0.55), mat("#fbdcc8", 0.25, coat=0.6), (0, 0.39, -0.62), parent=p2, r=0.038, seg=4)
     base.DETAIL[0] = base.MOBILE[0] = 0
-    return {"R": R, "doigts": doigts, "pouce": (p1, p2)}
+    return {"R": R, "bras": av, "doigts": doigts, "pouce": (p1, p2)}
 
 
 def main_objs(m):
-    return [m["R"], *m["pouce"]] + [x for d in m["doigts"] for x in d]
+    return [m["R"], m["bras"], *m["pouce"]] + [x for d in m["doigts"] for x in d]
 
 
 def plier(m, k):
@@ -429,6 +436,9 @@ def appartement():
         boite((0.36, 0.05, 2.1), bo, (2.75, y, 1.05), r=0.01)
     for k, (x, z, c) in enumerate(((-2.4, 1.9, "#f0c060"), (-2.45, 1.35, "#7fb0c8"), (2.42, 2.45, "#e88a6a"))):
         boite((0.42, 0.05, 0.5), mat("#f3ead8", 0.5), (x, 2.36, z), r=0.015); boite((0.34, 0.055, 0.42), mat(c, 0.7), (x, 2.355, z), r=0.01)
+    tube([(0.35, 0.3, 3.0), (0.35, 0.3, 2.62)], 0.012, mat("#3a2a20", 0.6))
+    cyl(0.34, 0.26, mat("#f0b84a", 0.5), (0.35, 0.3, 2.5), r2=0.12, seg=40); boule(0.1, mat("#ffe6b8", 0.4, emis=10), (0.35, 0.3, 2.4))
+    lumiere("POINT", (0.35, 0.3, 2.25), "#ffd09a", 45, taille=0.15)
     cyl(0.17, 0.3, mat("#e8e0d0", 0.5), (1.55, 2.1, 0.16), r2=0.21)
     for k in range(16):
         a = k * 2.4
@@ -485,6 +495,10 @@ def cave():
             boite((0.68, 0.3, 0.33), g.choice(pi), (-3.2 + i * 0.7 + (z % 2) * 0.35, 3.1 + g.uniform(-0.03, 0.03), 0.17 + z * 0.35), r=0.05, seg=2)
             for s in (-1, 1):
                 boite((0.3, 0.68, 0.33), g.choice(pi), (s * (3.2 + g.uniform(-0.03, 0.03)), -3.4 + i * 0.7 + (z % 2) * 0.35, 0.17 + z * 0.35), r=0.05, seg=2)
+    so = mat("#5a4a3e", 0.9)
+    boite((8, 9, 0.2), so, (0, 0, -0.16), r=0); boite((8, 0.2, 3.2), so, (0, 3.24, 1.6), r=0)
+    for s in (-1, 1):
+        boite((0.2, 8, 3.2), so, (s * 3.34, 0, 1.6), r=0)
     bois, cer = mat("#a8703c", 0.5, grain=0.4, echelle=10, var=0.35), mat("#4a4a54", 0.4, 0.9)
     for x, y, k in ((-2.35, 2.2, 1), (-1.25, 2.4, 1), (2.4, 2.2, 1), (2.45, 1.0, 0.85), (-2.45, 0.9, 0.85)):
         R = vide("tonneau", (x, y, 0)); R.scale = (k,) * 3
@@ -520,8 +534,8 @@ def interieur_bouche():
     """Caverne chaude et bien rangee : tapis, etageres, coussins, lanternes."""
     g = random.Random(44)
     decors.ciel(haut="#5a2a30", bas="#8a4a48", nuage="#6a3438", force=0.5)
-    chair = [mat(c, 0.42, sss=0.3, grain=0.3, echelle=2.2, var=0.18) for c in ("#c86a72", "#d87e84", "#b85a66")]
-    langue = mat("#e08a90", 0.4, sss=0.3, grain=0.6, echelle=9, var=0.15, coat=0.15)
+    chair = [mat(c, 0.42, sss=0.3, grain=0.3, echelle=2.2, var=0.18) for c in ("#a8505e", "#b86470", "#964454")]
+    langue = mat("#c27480", 0.4, sss=0.3, grain=0.6, echelle=9, var=0.15, coat=0.15)
     for i in range(30):
         y = -2 + i * 0.75
         r = 5.0 - max(0, i - 18) * 0.22
@@ -540,11 +554,11 @@ def interieur_bouche():
         boite((0.8, 0.6, 0.9), email, (x, -1.9, 0.75), r=0.27, haut=0.78)
     base.DETAIL[0] = 0
     # long tapis
-    boite((2.3, 15.5, 0.05), mat("#b83a40", 0.95, grain=0.8, echelle=22, var=0.12), (0, 5.4, 0.045), r=0.02)
+    boite((2.3, 15.5, 0.05), mat("#27566e", 0.95, grain=0.8, echelle=22, var=0.12), (0, 5.4, 0.045), r=0.02)
     for s in (-1, 1):
         boite((0.12, 15.5, 0.055), mat("#f0c860", 0.9, grain=0.8, echelle=22), (s * 0.98, 5.4, 0.046), r=0.02)
     for k in range(17):
-        boite((0.42, 0.42, 0.056), mat("#f0c860" if k % 2 else "#4f8a9a", 0.9, grain=0.8, echelle=22), (0, -2.0 + k * 0.92, 0.046), (0, 0, math.pi / 4), r=0.02)
+        boite((0.42, 0.42, 0.056), mat("#f0c860" if k % 2 else "#e07a4a", 0.9, grain=0.8, echelle=22), (0, -2.0 + k * 0.92, 0.046), (0, 0, math.pi / 4), r=0.02)
     bois = mat("#a86c3a", 0.45, grain=0.4, echelle=10, var=0.3)
     vif = ("#e23a44", "#3a86d8", "#f0b030", "#48a868", "#a05ac0", "#f0e8d8")
     ours = ("#c08a52", "#e6c096", "#9a6a42", "#e0a4b4", "#9ac0dc")
@@ -574,8 +588,8 @@ def interieur_bouche():
         cyl(0.55, 0.16, mat(("#4f8a9a", "#d9683f", "#8a5a9a", "#5a9a6a")[k], 0.95, grain=0.7, echelle=25), (x, y, 0.13), seg=36)
         tube([(x + math.cos(q / 24 * math.tau) * 0.55, y + math.sin(q / 24 * math.tau) * 0.55, 0.2) for q in range(25)], 0.11, mat("#f3e6cc", 0.95, grain=0.9, echelle=30))
         chiens.append(chien((x, y, 0.2), rad(a), c))
-        boite((0.4, 0.42, 0.05), mat(("#e8b84a", "#4f7ab0", "#d8505a", "#f0e0c0")[k], 0.95, grain=0.7, echelle=30), (x + 0.12 * math.cos(rad(a)), y + 0.12 * math.sin(rad(a)), 0.5), (0, 0, rad(a)), r=0.024)
-    for x, y in ((-1.75, 0.9), (1.8, 1.8), (1.75, 9.6)):
+        boite((0.34, 0.4, 0.13), mat(("#e8b84a", "#4f7ab0", "#d8505a", "#f0e0c0")[k], 0.95, grain=0.7, echelle=30), (x + 0.12 * math.cos(rad(a)), y + 0.12 * math.sin(rad(a)), 0.445), (0, 0, rad(a)), r=0.06, seg=5)
+    for x, y in ((-1.9, 0.9), (1.95, 1.8), (2.0, 12.6)):
         guitare(None, (x, y, 0.35), 0.9).rotation_euler = (-0.12, 0, -0.5 * x)
     voiture((-2.0, 9.5, 0.02), rad(8))
     for k in range(17):
@@ -584,10 +598,10 @@ def interieur_bouche():
         tube([(x, y, 4.3), (x, y, z + 0.1)], 0.008, mat("#5a3a20", 0.8))
         boule(0.12, mat(("#ffce80", "#ffb060", "#ffe0a0")[k % 3], 0.4, emis=11), (x, y, z), echelle=(1, 1, 1.25))
         cyl(0.05, 0.05, mat("#d8a850", 0.3, 1.0), (x, y, z + 0.16), seg=16)
-        lumiere("POINT", (x, y, z - 0.25), "#ffd8a8", 48, taille=0.2)
+        lumiere("POINT", (x, y, z - 0.25), "#ffd8a8", 40, taille=0.2)
     lumiere("AREA", (0, -3.6, 2.8), "#b8ccff", 420, rot=(rad(78), 0, 0), taille=3)
     lumiere("AREA", (0, 9.0, 3.4), "#ffe0b8", 160, rot=(rad(38), 0, 0), taille=2)
-    lumiere("POINT", (0, 15, 2.4), "#ff9a5a", 420, taille=1.0)
+    lumiere("POINT", (0, 15, 2.4), "#ffb070", 300, taille=1.0)
     po = vide("poussiere")
     pm = mat("#ffe0b0", 0.5, emis=1.2)
     for _ in range(300):

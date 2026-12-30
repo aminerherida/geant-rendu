@@ -11,7 +11,7 @@ rad = math.radians
 PLANS = {"s01": (0.0, 6.75), "s02": (6.75, 13.3), "s03": (13.3, 16.9), "s04": (16.9, 21.35), "s05": (21.35, 25.45), "s06": (25.45, 28.95),
          "s07": (28.95, 36.6), "s08": (36.6, 41.5), "s09": (41.5, 43.8), "s10": (43.8, 50.45), "s11": (50.45, 54.15),
          "s12a": (54.15, 55.8), "s12b": (55.8, 56.85), "s12c": (56.85, 58.35), "s13": (58.35, 73.0), "s14": (73.0, 80.7),
-         "s15": (80.7, 84.5), "s16": (84.5, 88.56)}
+         "s15": (80.7, 84.5), "s16": (84.5, 88.56), "mini": (0, 6.75)}
 
 LUI = dict(peau="#f6cba8", cheveux="#5a3018", haut="#2f8a66", bas="#3a4258", yeux="#4f9fe0", coiffe="meches", echarpe="#d8452f", tenue="veste", graine=61)
 LINA = dict(peau="#f8d0b0", cheveux="#4a2414", haut="#f0b030", bas="#4a4468", yeux="#9a6432", coiffe="longs", tenue="manteau", taille=0.95, graine=62)
@@ -137,6 +137,16 @@ def s01(d):
         vivre(gens, t)
         C.placer(t)
     return anim, 0.35
+
+
+def mini(d):
+    """Miniature : la place, le geant bouche ouverte, de la place en haut pour le titre."""
+    anim, ex = s01(d)
+    C = moteur.Camera([(0, (0.9, -8.2, 2.1), (0.1, 8, 10.4), 20, 0), (4.95, (0.9, -8.2, 2.1), (0.1, 8, 10.4), 20, 0), (5.0, (1.6, -5.5, 5.0), (0.0, 13, 17.4), 24, 0), (6.75, (1.6, -5.5, 5.0), (0.0, 13, 17.4), 24, 0)], 0.0)
+
+    def a2(t):
+        anim(t); C.placer(t)
+    return a2, ex
 
 
 def s02(d):
